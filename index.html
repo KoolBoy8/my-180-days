@@ -59,7 +59,7 @@ footer{border-top:1px solid var(--line);padding-top:12px;margin-top:18px;display
 </nav>
 <section id="dashboard">
  <div class="grid">
-  <div class="metric"><div class="muted">Total income</div><div class="value" id="totalIncome">₦0</div></div>
+  <div class="metric"><div class="muted">Total income</div><div class="value" id="totalIncome">$0</div></div>
   <div class="metric"><div class="muted">Total savings</div><div class="value" id="totalSavings">₦0</div></div>
   <div class="metric"><div class="muted">Workouts</div><div class="value" id="totalWorkouts">0</div><div class="muted">sessions</div></div>
   <div class="metric"><div class="muted">Learning</div><div class="value" id="totalHours">0</div><div class="muted">hours</div></div>
@@ -76,7 +76,7 @@ footer{border-top:1px solid var(--line);padding-top:12px;margin-top:18px;display
  <div class="panel" style="margin-top:12px">
   <h2 id="weekTitle">Week 1</h2><div class="muted" id="weekDates"></div>
   <div class="fieldgrid" style="margin-top:15px">
-   <div><label for="income">Income earned (₦)</label><input id="income" type="number" min="0" inputmode="decimal" placeholder="0"></div>
+   <div><label for="income">Income earned ($)</label><input id="income" type="number" min="0" inputmode="decimal" placeholder="0"></div>
    <div><label for="savings">Total savings (₦)</label><input id="savings" type="number" min="0" inputmode="decimal" placeholder="0"></div>
    <div><label for="hours">Learning hours</label><input id="hours" type="number" min="0" step=".5" inputmode="decimal" placeholder="0"></div>
    <div><label for="assetsSold">Assets sold (number of sales)</label><input id="assetsSold" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></div>
@@ -111,6 +111,7 @@ let records={},selected=1;
 try{records=JSON.parse(localStorage.getItem(STORAGE)||'{}')||{}}catch(e){}
 const fmt=d=>d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
 const money=n=>'₦'+Number(n||0).toLocaleString('en-NG',{maximumFractionDigits:2});
+const incomeMoney=n=>'$'+Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2});
 const dayNames=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 function weekStart(w){let d=new Date(START);d.setDate(d.getDate()+(w===1?0:5+(w-2)*7));return d}
 function weekEnd(w){let d=weekStart(w);d.setDate(d.getDate()+(w===1?4:6));return d}
@@ -123,8 +124,8 @@ for(let w=1;w<=26;w++){let o=document.createElement('option');o.value=w;o.textCo
 function renderDays(selectedDays=[]){let box=$('dayButtons');box.innerHTML='';let s=weekStart(selected),e=weekEnd(selected);for(let d=new Date(s);d<=e;d.setDate(d.getDate()+1)){let dayIndex=(d.getDay()+6)%7,label=dayNames[dayIndex],iso=d.toISOString().slice(0,10),b=document.createElement('button');b.type='button';b.className='day'+(selectedDays.includes(iso)?' on':'');b.textContent=label+' '+d.getDate();b.dataset.date=iso;b.addEventListener('click',()=>{b.classList.toggle('on');$('workoutCount').textContent=document.querySelectorAll('#dayButtons .on').length});box.append(b)}$('workoutCount').textContent=selectedDays.length}
 function loadWeek(w){selected=Math.max(1,Math.min(26,w));$('weekSelect').value=selected;$('weekTitle').textContent='Week '+selected;$('weekDates').textContent=fmt(weekStart(selected))+' – '+fmt(weekEnd(selected));let r=records[selected]||{};['income','savings','hours','assetsSold','education','independence','projects','achievements','challenges','focus'].forEach(k=>$(k).value=r[k]??'');renderDays(r.workoutDates||[]);$('saveMessage').textContent=records[selected]?'Entry saved. You can update it anytime.':'No entry saved yet.'}
 function saveWeek(){let r={};['income','savings','hours','assetsSold','education','independence'].forEach(k=>r[k]=Math.max(0,Number($(k).value)||0));['projects','achievements','challenges','focus'].forEach(k=>r[k]=$(k).value.trim());r.workoutDates=[...document.querySelectorAll('#dayButtons .on')].map(b=>b.dataset.date);records[selected]=r;if(persist()){$('saveMessage').textContent='✓ Week '+selected+' saved.';renderDashboard()}}
-function renderDashboard(){let arr=Object.values(records),sum=k=>arr.reduce((a,r)=>a+(Number(r[k])||0),0),work=arr.reduce((a,r)=>a+(r.workoutDates||[]).length,0),count=Object.keys(records).length;$('totalIncome').textContent=money(sum('income'));$('totalSavings').textContent=money(sum('savings'));$('totalWorkouts').textContent=work;$('totalHours').textContent=sum('hours').toLocaleString('en-NG');$('totalAssetsSold').textContent=sum('assetsSold').toLocaleString('en-NG');$('projectWeeks').textContent=arr.filter(r=>(r.projects||'').trim()).length;$('totalEducation').textContent=money(sum('education'));$('totalIndependence').textContent=money(sum('independence'));$('weekCount').textContent=count+' / 26';$('weekProgress').style.width=(count/26*100)+'%'}
-function renderHistory(){let box=$('historyList');box.innerHTML='';let weeks=Object.keys(records).map(Number).sort((a,b)=>b-a);if(!weeks.length){box.innerHTML='<div class="muted">No entries yet. Save your first weekly entry to see it here.</div>';return}weeks.forEach(w=>{let r=records[w],b=document.createElement('button');b.className='weekitem';b.innerHTML=`<span><b>Week ${w}</b><span class="muted" style="display:block">${fmt(weekStart(w))} – ${fmt(weekEnd(w))} · ${(r.workoutDates||[]).length} workouts</span></span><span style="text-align:right"><b>${money(r.income)}</b><span class="muted" style="display:block">Income</span></span>`;b.addEventListener('click',()=>{loadWeek(w);showTab('weekly')});box.append(b)})}
+function renderDashboard(){let arr=Object.values(records),sum=k=>arr.reduce((a,r)=>a+(Number(r[k])||0),0),work=arr.reduce((a,r)=>a+(r.workoutDates||[]).length,0),count=Object.keys(records).length;$('totalIncome').textContent=incomeMoney(sum('income'));$('totalSavings').textContent=money(sum('savings'));$('totalWorkouts').textContent=work;$('totalHours').textContent=sum('hours').toLocaleString('en-NG');$('totalAssetsSold').textContent=sum('assetsSold').toLocaleString('en-NG');$('projectWeeks').textContent=arr.filter(r=>(r.projects||'').trim()).length;$('totalEducation').textContent=money(sum('education'));$('totalIndependence').textContent=money(sum('independence'));$('weekCount').textContent=count+' / 26';$('weekProgress').style.width=(count/26*100)+'%'}
+function renderHistory(){let box=$('historyList');box.innerHTML='';let weeks=Object.keys(records).map(Number).sort((a,b)=>b-a);if(!weeks.length){box.innerHTML='<div class="muted">No entries yet. Save your first weekly entry to see it here.</div>';return}weeks.forEach(w=>{let r=records[w],b=document.createElement('button');b.className='weekitem';b.innerHTML=`<span><b>Week ${w}</b><span class="muted" style="display:block">${fmt(weekStart(w))} – ${fmt(weekEnd(w))} · ${(r.workoutDates||[]).length} workouts</span></span><span style="text-align:right"><b>${incomeMoney(r.income)}</b><span class="muted" style="display:block">Income</span></span>`;b.addEventListener('click',()=>{loadWeek(w);showTab('weekly')});box.append(b)})}
 $('weekSelect').addEventListener('change',e=>loadWeek(Number(e.target.value)));
 $('saveEntry').addEventListener('click',saveWeek);
 $('addEntry').addEventListener('click',()=>{let w=1;while(w<26&&records[w])w++;loadWeek(w);showTab('weekly')});
