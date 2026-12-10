@@ -21,3 +21,8 @@ To install as an app:
 
 Data is stored locally in the browser on that device. Use Export backup regularly.
 The tracker can work offline after its first successful load and service-worker installation.
+
+Updated tracker fields:
+- Personal projects worked on: a weekly notes field for project names and progress.
+- Assets sold: a weekly number field, with a cumulative total on the dashboard.
+- Freelance outreach tracking has been removed.
